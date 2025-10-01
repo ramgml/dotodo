@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16.4-alpine
+    container_name: ${APP_NAME}_pg
+    environment:
+      - POSTGRES_DB=${DB__POSTGRES_DB}
+      - POSTGRES_USER=${DB__POSTGRES_USER}
+      - POSTGRES_PASSWORD=${DB__POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "${DB__POSTGRES_PORT:-5432}:5432"
+
+
+volumes:
+  db_data:
