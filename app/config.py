@@ -27,5 +27,8 @@ def get_settings() -> Settings:
     return Settings()
 
 
+settings = get_settings()
+
+
 if __name__ == "__main__":
     print(Settings().model_dump())

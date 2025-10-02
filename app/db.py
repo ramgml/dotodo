@@ -4,7 +4,18 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.engine.url import URL
 
-from app.config import get_settings
+from app.config import settings
+
+
+def make_dsn() -> URL:
+    return URL.create(
+        drivername="postgresql+asyncpg",
+        username=settings.db.postgres_user,
+        password=settings.db.postgres_password,
+        host=settings.db.postgres_host,
+        port=settings.db.postgres_port,
+        database=settings.db.postgres_db,
+    )
 
 
 class Base(DeclarativeBase):
@@ -12,30 +23,32 @@ class Base(DeclarativeBase):
 
 
 class DBManager:
-    def __init__(self):
+    def __init__(
+        self,
+        pool_size=10,
+        max_overflow=20,
+        pool_pre_ping=True,
+        pool_recycle=1800,
+        echo=True,
+    ):
+        self.pool_size = pool_size
+        self.max_overflow = max_overflow
+        self.pool_pre_ping = pool_pre_ping
+        self.pool_recycle = pool_recycle
+        self.echo = echo
+
         self.engine = None
         self.async_session_maker = None
-        self.dsn = self._make_dsn()
-
-    def _make_dsn(self) -> URL:
-        settings = get_settings()
-        return URL.create(
-            drivername="postgresql+asyncpg",
-            username=settings.db.postgres_user,
-            password=settings.db.postgres_password,
-            host=settings.db.postgres_host,
-            port=settings.db.postgres_port,
-            database=settings.db.postgres_db,
-        )
+        self.dsn = make_dsn()
 
     async def init_db(self):
         self.engine = create_async_engine(
             self.dsn,
-            pool_size=10,
-            max_overflow=20,
-            pool_pre_ping=True,
-            pool_recycle=1800,
-            echo=True,
+            pool_size=self.pool_size,
+            max_overflow=self.max_overflow,
+            pool_pre_ping=self.pool_pre_ping,
+            pool_recycle=self.pool_recycle,
+            echo=self.echo,
         )
         self.async_session_maker = async_sessionmaker(
             self.engine,
