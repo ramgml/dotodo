@@ -8,7 +8,7 @@ from app.config import settings
 
 
 def make_dsn() -> URL:
-    return URL.create(
+    dsn = URL.create(
         drivername="postgresql+asyncpg",
         username=settings.db.postgres_user,
         password=settings.db.postgres_password,
@@ -16,6 +16,7 @@ def make_dsn() -> URL:
         port=settings.db.postgres_port,
         database=settings.db.postgres_db,
     )
+    return dsn
 
 
 class Base(DeclarativeBase):
